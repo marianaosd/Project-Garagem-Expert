@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "project-fullstack",
-    "slug": "project-fullstack",
+    "name": "Garagem Comparador",
+    "slug": "garagem-comparador",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
