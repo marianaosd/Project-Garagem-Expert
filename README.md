@@ -1,102 +1,128 @@
 # Garagem Expert
 
-**Garagem Expert** é um aplicativo acadêmico desenvolvido em **React Native, Expo e TypeScript**. Ele consulta uma API pública de veículos, mostra as versões encontradas e permite comparar duas fichas técnicas. O projeto atende ao enunciado da atividade: consumir dados de uma API e exibi-los na tela de um app React Native + Expo.
+**Garagem Expert** é um aplicativo acadêmico em React Native, Expo e TypeScript para consultar fichas técnicas de veículos. Esta segunda versão evolui a atividade anterior com **navegação entre telas**, **React Native Paper** na interface e **AsyncStorage** para manter favoritos no dispositivo.
 
-## Funcionalidades
+## Requisitos da atividade
 
-- Busca de carros por **ano, marca e modelo**.
-- Consulta automática de `2024 Ford Mustang` ao abrir o app, para demonstrar versões diferentes de um mesmo modelo.
-- Exibição de até **12 versões** por consulta, com consumo na cidade, na estrada e combinado.
-- Comparação de **duas versões da consulta atual** por consumo, combustível, transmissão, número de cilindros e cilindrada.
-- Limpeza da comparação ao iniciar uma nova consulta válida. As seleções anteriores não ficam misturadas com os novos resultados.
-- Indicação visual dos carros selecionados, estado de carregamento e mensagens para campos inválidos, ausência de resultados e falhas da API.
-- Interface em tons de rosa, disponível para Android, iOS e navegador por meio do React Native Web.
-
-## Como usar
-
-1. Abra o app. A busca inicial por **2024 Ford Mustang** é feita automaticamente.
-2. Para outra consulta, preencha **Ano**, **Marca** e **Modelo** e toque em **Buscar carros**.
-3. Toque em **Adicionar à comparação** em uma versão. Repita em uma segunda versão da mesma lista.
-4. A tabela **Comparação** aparece abaixo dos resultados. Toque novamente em uma versão selecionada para removê-la.
-5. Ao fazer uma nova busca válida, os resultados e a comparação anteriores são limpos imediatamente.
-
-O campo de modelo exige o nome usado no catálogo da API. A busca inicial é um bom exemplo para testar a comparação, pois possui várias versões.
-
-## Fonte dos dados
-
-O app usa os [Web Services do FuelEconomy.gov](https://www.fueleconomy.gov/feg/ws/), mantidos pela EPA dos Estados Unidos. Não é necessária chave de API para os endpoints usados:
-
-| Endpoint | Uso no projeto |
+| Requisito | Implementação |
 | --- | --- |
-| `GET /ws/rest/vehicle/menu/options?year=...&make=...&model=...` | Obtém as versões disponíveis e seus IDs. |
-| `GET /ws/rest/vehicle/{id}` | Obtém a ficha técnica de cada versão. |
+| Consumir uma API e exibir os dados | Busca de veículos no FuelEconomy.gov e exibição de versões e fichas técnicas. |
+| Navegação entre telas/componentes | Expo Router com abas **Explorar** e **Favoritos** e uma tela de **Ficha técnica** em pilha. |
+| React Native Paper | Tema rosa e componentes como `Card`, `TextInput`, `Button`, `Chip`, `IconButton` e `ActivityIndicator`. |
+| Armazenamento local com AsyncStorage | Lista de veículos favoritos, recuperada ao reabrir o app. |
 
-As respostas são solicitadas em JSON. Alguns valores numéricos chegam como texto e são convertidos pela camada de API antes de chegar à interface. Os dados de consumo são mostrados em **MPG** (milhas por galão americano) ou **MPGe** para veículos elétricos.
+## Funcionalidades e fluxo
 
-**Escopo dos dados:** o catálogo representa o mercado dos EUA. Ele fornece especificações e consumo, mas **não contém preços, fotos, anúncios de venda ou disponibilidade no Brasil**. Portanto, o app é um comparador de características, e não uma loja de veículos.
+### Explorar
 
-A [API Ninjas Cars](https://api-ninjas.com/api/cars) foi considerada no início do projeto. A consulta de fichas no endpoint atual `/v2/cars` exige plano Premium; por isso, a primeira versão usa uma API pública sem chave. As chamadas estão isoladas em `src/api/fuelEconomy.ts` para facilitar uma troca futura.
+- A abertura inicia uma busca de exemplo por **2024 Ford Mustang**.
+- É possível consultar por ano, marca e modelo. O app valida campos obrigatórios e ano a partir de 1984.
+- A lista mostra até **12 versões** por consulta, com consumo urbano, rodoviário e combinado.
+- Duas versões da consulta atual podem ser selecionadas para uma comparação lado a lado. Uma nova consulta válida limpa a comparação, mas **não apaga os favoritos**.
+- O botão **Ver detalhes** abre a ficha técnica da versão. O coração adiciona ou remove o carro dos favoritos.
+- Há mensagens para carregamento, erros da API, campos inválidos e buscas sem resultados.
 
-## Tecnologias e estrutura
+### Ficha técnica
 
-- **Expo SDK 58** para execução e desenvolvimento do aplicativo.
-- **React Native** para a interface móvel.
-- **TypeScript** para tipos e verificação estática.
-- **React Native Web** para abrir a mesma interface no navegador.
-- **Fetch API** para as requisições HTTP.
+A tela de detalhes busca o veículo pelo ID e apresenta consumo, combustível, transmissão, cilindros e cilindrada. Também permite salvar ou remover o carro dos favoritos. Se a API falhar e o carro já estiver salvo, a ficha armazenada localmente continua disponível.
+
+### Favoritos
+
+A aba **Favoritos** lista os carros marcados, permite abrir a ficha e remover itens. Os dados são salvos em uma chave local do AsyncStorage (`@garagem-expert:favorites:v1`) como JSON e carregados novamente quando o app inicia. Nenhuma conta ou login é necessário.
+
+## Navegação
+
+O [Expo Router](https://docs.expo.dev/router/introduction/) organiza as telas por arquivos:
 
 ```text
-.
-├── App.tsx                    # Tela de busca, resultados e comparação
-├── src/api/fuelEconomy.ts     # Cliente HTTP, tipos e adaptação dos dados
-├── scripts/start-lan.js       # Detecta o IP local para o QR code do Expo
-├── app.json                   # Nome e configuração do aplicativo
-├── package.json               # Dependências e comandos
-└── README.md                  # Documentação do projeto
+Explorar (aba) ── Ver detalhes ──> Ficha técnica (pilha)
+      │                                 │
+      └──── aba Favoritos <────────────┘
+                 │
+                 └── Ver detalhes ──> Ficha técnica
+```
+
+As abas mantêm **Explorar** e **Favoritos** como destinos principais. A ficha técnica é aberta sobre a aba de origem, com botão de voltar no cabeçalho. O `PaperProvider` e o contexto de favoritos ficam na raiz das rotas para que todas as telas compartilhem o mesmo tema e os mesmos dados.
+
+## Fonte de dados
+
+O app usa os [Web Services do FuelEconomy.gov](https://www.fueleconomy.gov/feg/ws/) (EPA, Estados Unidos), sem chave de API:
+
+| Endpoint | Função |
+| --- | --- |
+| `GET /ws/rest/vehicle/menu/options?year=...&make=...&model=...` | Obtém versões e IDs. |
+| `GET /ws/rest/vehicle/{id}` | Obtém a ficha de uma versão. |
+
+As respostas são solicitadas em JSON. A camada `src/api/fuelEconomy.ts` converte os valores numéricos que chegam como texto para números, trata falhas HTTP e entrega um tipo `Vehicle` usado pelas telas. O consumo é apresentado em **MPG** (milhas por galão americano) ou **MPGe** para elétricos.
+
+O catálogo é do mercado americano e **não oferece preços, anúncios, fotos nem disponibilidade no Brasil**. Garagem Expert compara características técnicas; não realiza compra ou venda. A API Ninjas Cars foi considerada na primeira atividade, mas seu endpoint atual de fichas exige um plano Premium.
+
+## Tecnologias
+
+- Expo SDK 58, React Native e TypeScript.
+- [Expo Router](https://docs.expo.dev/router/installation/) para navegação por arquivos.
+- [React Native Paper](https://oss.callstack.com/react-native-paper/docs/guides/getting-started) para componentes e tema Material Design 3.
+- [AsyncStorage](https://docs.expo.dev/versions/v58.0.0/sdk/async-storage/) para armazenamento local dos favoritos.
+- React Native Web para executar a mesma aplicação no navegador.
+
+## Estrutura do projeto
+
+```text
+src/
+├── api/fuelEconomy.ts           # Requisições, tipos e adaptação da API
+├── app/
+│   ├── _layout.tsx              # PaperProvider, contexto e navegação em pilha
+│   ├── (tabs)/
+│   │   ├── _layout.tsx          # Abas Explorar e Favoritos
+│   │   ├── index.tsx            # Busca, resultados e comparação
+│   │   └── favorites.tsx        # Lista persistida de favoritos
+│   └── vehicle/[id].tsx         # Ficha técnica por ID
+├── components/
+│   ├── ComparisonCard.tsx       # Comparação de duas versões
+│   └── VehicleCard.tsx          # Cartão reutilizado nas duas abas
+├── context/FavoritesContext.tsx # Leitura e escrita no AsyncStorage
+├── theme.ts                     # Tema rosa do React Native Paper
+└── utils/format.ts              # Formatação de valores e unidades
+scripts/start-lan.js             # Detecta o IP da rede local para o Expo Go
+app.json                         # Configuração do Expo Router e do app
 ```
 
 ## Instalação e execução
 
-É preciso ter **Node.js**, **npm** e conexão com a internet. Para testar no celular, instale o **Expo Go** e conecte o celular e o computador à mesma rede Wi-Fi.
+Tenha Node.js, npm e conexão com a internet. Para testar no celular, instale o **Expo Go** e conecte celular e computador à mesma rede Wi-Fi.
 
 ```bash
 npm install
 npm start
 ```
 
-No **PowerShell do Windows**, se a execução de scripts estiver bloqueada, use:
+No PowerShell do Windows com execução de scripts bloqueada, use `npm.cmd install` e `npm.cmd start`. O terminal exibirá um QR code para abrir no Expo Go. No PC, abra `http://localhost:8081` ou a porta informada pelo Expo. O endereço `exp://...` é para o Expo Go; para testar apenas no navegador, use `npm.cmd run web`.
 
-```powershell
-npm.cmd install
-npm.cmd start
-```
+Se a rede local impedir o acesso pelo celular, tente `npm.cmd run start:tunnel` e leia o novo QR code. O Expo pode solicitar a instalação do pacote de túnel.
 
-O terminal mostrará o QR code para abrir no Expo Go. No PC, abra `http://localhost:8081` no navegador, ou use a porta exibida pelo Expo caso a 8081 esteja ocupada. O endereço `exp://...` é destinado ao Expo Go, não ao navegador.
+### Comandos
 
-Se o celular não alcançar o endereço local, tente `npm.cmd run start:tunnel` e use o novo QR code. O Expo pode solicitar a instalação do pacote de túnel. Mantenha o terminal do servidor aberto enquanto usa o app.
-
-### Comandos disponíveis
-
-| Comando | Finalidade |
+| Comando | Uso |
 | --- | --- |
-| `npm start` | Inicia o Expo e anuncia o IP da rede local para o celular. |
-| `npm run web` | Inicia a versão para navegador. |
-| `npm run android` | Tenta abrir no emulador Android. |
-| `npm run ios` | Tenta abrir no simulador iOS (requer macOS). |
-| `npm run start:tunnel` | Inicia um túnel quando a conexão local não funciona. |
+| `npm start` | Inicia o Expo e anuncia o IP da rede local. |
+| `npm run web` | Abre a versão web. |
+| `npm run android` | Inicia no emulador Android, se estiver configurado. |
+| `npm run ios` | Inicia no simulador iOS em macOS. |
+| `npm run start:tunnel` | Tenta acessar o app por túnel. |
 | `npm run typecheck` | Verifica os tipos TypeScript. |
 | `npm run lint` | Verifica o código com ESLint. |
 
-No PowerShell com scripts bloqueados, substitua `npm` por `npm.cmd` nesses comandos.
+No PowerShell com scripts bloqueados, substitua `npm` por `npm.cmd`.
 
-## Roteiro rápido de teste
+## Roteiro de demonstração
 
-1. Abra o app e confira a lista de versões do **2024 Ford Mustang**.
-2. Selecione duas versões e confira a tabela de comparação.
-3. Faça uma nova busca, por exemplo **2024 Toyota Camry**, e confira que a seleção e a tabela antigas desapareceram.
-4. Tente buscar sem marca ou modelo para ver a validação.
-5. Tente um modelo inexistente para ver a mensagem de lista vazia.
+1. Abra o app e observe a busca inicial de **2024 Ford Mustang**.
+2. Selecione duas versões e mostre a comparação.
+3. Abra **Ver detalhes** e volte para Explorar.
+4. Toque no coração de um carro e abra a aba **Favoritos**.
+5. Feche e reabra o app: o carro deve continuar em Favoritos.
+6. Faça outra busca e mostre que a comparação anterior foi limpa, enquanto o favorito continua salvo.
 
-## Limitações e próximos passos
+## Limitações e possíveis evoluções
 
-Atualmente, são carregadas apenas as **12 primeiras versões** de cada consulta. O app também não tem autocompletar para marca e modelo, favoritos ou histórico. Como evolução, é possível usar os menus da própria API para criar seletores, adicionar paginação e salvar comparações localmente. Se a atividade evoluir para compra real, será necessária uma fonte adicional de anúncios e preços.
+A busca exige o nome do modelo como aparece na API e mostra apenas as 12 primeiras versões. O próximo incremento pode usar os menus da API para seletores de ano, marca e modelo, adicionar paginação e permitir comparações entre consultas diferentes. Para uma experiência de compra real, será necessária outra fonte de anúncios e preços.

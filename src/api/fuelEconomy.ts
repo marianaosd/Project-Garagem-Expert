@@ -32,6 +32,29 @@ export type Vehicle = {
   displacement: number | null;
 };
 
+function numericValue(value: number | string | undefined): number | null {
+  if (value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+function toVehicle(item: VehicleResponse, trim?: string): Vehicle {
+  return {
+    id: Number(item.id),
+    year: Number(item.year),
+    make: item.make,
+    model: item.model,
+    trim: trim || [item.trany, item.cylinders ? `${item.cylinders} cilindros` : ''].filter(Boolean).join(' · '),
+    cityMpg: numericValue(item.city08),
+    highwayMpg: numericValue(item.highway08),
+    combinedMpg: numericValue(item.comb08),
+    fuelType: item.fuelType ?? '',
+    transmission: item.trany ?? '',
+    cylinders: numericValue(item.cylinders),
+    displacement: numericValue(item.displ),
+  };
+}
+
 async function getJson<T>(path: string): Promise<T> {
   const response = await fetch(`${BASE_URL}${path}`, {
     headers: { Accept: 'application/json' },
@@ -42,10 +65,10 @@ async function getJson<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-function numericValue(value: number | string | undefined): number | null {
-  if (value === undefined || value === '') return null;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+export async function getVehicleById(id: number, trim?: string): Promise<Vehicle> {
+  if (!Number.isInteger(id) || id <= 0) throw new Error('Identificador de carro inválido.');
+  const item = await getJson<VehicleResponse>(`/vehicle/${id}`);
+  return toVehicle(item, trim);
 }
 
 export async function getVehicles(year: number, make: string, model: string): Promise<Vehicle[]> {
@@ -58,21 +81,7 @@ export async function getVehicles(year: number, make: string, model: string): Pr
     options.slice(0, 12).map(async (option) => {
       const id = Number(option.value);
       if (!Number.isInteger(id)) return null;
-      const item = await getJson<VehicleResponse>(`/vehicle/${id}`);
-      return {
-        id,
-        year: Number(item.year),
-        make: item.make,
-        model: item.model,
-        trim: option.text,
-        cityMpg: numericValue(item.city08),
-        highwayMpg: numericValue(item.highway08),
-        combinedMpg: numericValue(item.comb08),
-        fuelType: item.fuelType ?? '',
-        transmission: item.trany ?? '',
-        cylinders: numericValue(item.cylinders),
-        displacement: numericValue(item.displ),
-      } satisfies Vehicle;
+      return getVehicleById(id, option.text);
     }),
   );
   return details.filter((vehicle): vehicle is Vehicle => vehicle !== null);
