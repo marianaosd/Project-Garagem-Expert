@@ -13,13 +13,13 @@ import {
 import { getVehicles, type Vehicle } from './src/api/fuelEconomy';
 
 const COLORS = {
-  background: '#F5F7F9',
+  background: '#FFF7FA',
   card: '#FFFFFF',
-  ink: '#17212B',
-  muted: '#637381',
-  primary: '#0D6E60',
-  line: '#DFE5E9',
-  soft: '#E6F3EF',
+  ink: '#2E1A27',
+  muted: '#765F6C',
+  primary: '#B4236F',
+  line: '#E9D5DF',
+  soft: '#FCE7F1',
   error: '#A83232',
 };
 
@@ -44,8 +44,8 @@ function Spec({ label, value }: { label: string; value: string }) {
 
 export default function App() {
   const [year, setYear] = useState('2024');
-  const [make, setMake] = useState('Toyota');
-  const [model, setModel] = useState('Camry');
+  const [make, setMake] = useState('Ford');
+  const [model, setModel] = useState('Mustang');
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [selectedVehicles, setSelectedVehicles] = useState<Vehicle[]>([]);
   const [loading, setLoading] = useState(false);
@@ -69,6 +69,7 @@ export default function App() {
     setError('');
     setNotice('');
     setVehicles([]);
+    setSelectedVehicles([]);
 
     try {
       const results = await getVehicles(parsedYear, searchMake.trim(), searchModel.trim());
@@ -86,7 +87,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    void search('2024', 'Toyota', 'Camry');
+    void search('2024', 'Ford', 'Mustang');
   }, []);
 
   function toggleSelection(vehicle: Vehicle) {
@@ -106,7 +107,7 @@ export default function App() {
     <SafeAreaView style={styles.screen}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text style={styles.eyebrow}>GARAGEM · EXPLORAR</Text>
+        <Text style={styles.eyebrow}>GARAGEM EXPERT · EXPLORAR</Text>
         <Text style={styles.title}>Compare carros</Text>
         <Text style={styles.subtitle}>
           Encontre versões de um modelo e compare consumo e características.
@@ -134,7 +135,7 @@ export default function App() {
                 value={make}
                 onChangeText={setMake}
                 autoCapitalize="words"
-                placeholder="Toyota"
+                placeholder="Ford"
                 accessibilityLabel="Marca do carro"
               />
             </View>
@@ -145,7 +146,7 @@ export default function App() {
             value={model}
             onChangeText={setModel}
             autoCapitalize="words"
-            placeholder="Camry"
+            placeholder="Mustang"
             accessibilityLabel="Modelo do carro"
             onSubmitEditing={() => void search()}
           />
@@ -157,7 +158,7 @@ export default function App() {
           >
             <Text style={styles.searchButtonText}>{loading ? 'Buscando...' : 'Buscar carros'}</Text>
           </Pressable>
-          <Text style={styles.hint}>Exemplos: Toyota Camry, Honda Civic, Ford Mustang. Selecione um carro e faça outra busca para comparar modelos diferentes.</Text>
+          <Text style={styles.hint}>Exemplo: 2024 Ford Mustang. Selecione duas versões da mesma busca; uma nova consulta limpa a comparação.</Text>
         </View>
 
         {loading && <ActivityIndicator size="large" color={COLORS.primary} style={styles.loader} />}
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
   yearField: { width: 100 },
   makeField: { flex: 1 },
   label: { color: COLORS.muted, fontSize: 13, fontWeight: '700', marginBottom: 7, marginTop: 14 },
-  input: { backgroundColor: '#F9FBFC', borderWidth: 1, borderColor: COLORS.line, borderRadius: 11, paddingHorizontal: 13, height: 48, color: COLORS.ink, fontSize: 16 },
+  input: { backgroundColor: '#FFFBFD', borderWidth: 1, borderColor: COLORS.line, borderRadius: 11, paddingHorizontal: 13, height: 48, color: COLORS.ink, fontSize: 16 },
   searchButton: { backgroundColor: COLORS.primary, borderRadius: 11, paddingVertical: 15, alignItems: 'center', marginTop: 18 },
   searchButtonText: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
   pressed: { opacity: 0.75 },
