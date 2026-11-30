@@ -1,8 +1,18 @@
 # Garagem Expert
 
-**Garagem Expert** é um aplicativo acadêmico em React Native, Expo e TypeScript para consultar fichas técnicas de veículos. Esta segunda versão evolui a atividade anterior com **navegação entre telas**, **React Native Paper** na interface e **AsyncStorage** para manter favoritos no dispositivo.
+**Garagem Expert** é um aplicativo acadêmico em React Native, Expo e TypeScript para consultar e comparar fichas técnicas de veículos. O projeto foi desenvolvido em duas atividades.
 
-## Requisitos da atividade
+## Atividades e branches
+
+| Branch | Conteúdo |
+| --- | --- |
+| [`atividade-1`](https://github.com/marianaosd/Project-Garagem-Expert/tree/atividade-1) | Primeira entrega, com busca de veículos na API FuelEconomy.gov, exibição de versões e comparação de duas fichas. |
+| [`atividade-2`](https://github.com/marianaosd/Project-Garagem-Expert/tree/atividade-2) | Segunda entrega, com navegação pelo Expo Router, interface em React Native Paper e favoritos persistidos em AsyncStorage. |
+| [`main`](https://github.com/marianaosd/Project-Garagem-Expert/tree/main) | Versão atual do app, com a atividade 2 integrada e as melhorias de navegação. |
+
+As instruções abaixo descrevem a versão atual. A primeira entrega tem seu próprio README na branch `atividade-1`.
+
+## Requisitos da atividade 2
 
 | Requisito | Implementação |
 | --- | --- |
@@ -42,7 +52,7 @@ Explorar (aba) ── Ver detalhes ──> Ficha técnica (pilha)
                  └── Ver detalhes ──> Ficha técnica
 ```
 
-As abas mantêm **Explorar** e **Favoritos** como destinos principais. A ficha técnica é aberta sobre a aba de origem, com botão de voltar no cabeçalho. O `PaperProvider` e o contexto de favoritos ficam na raiz das rotas para que todas as telas compartilhem o mesmo tema e os mesmos dados.
+As abas **Explorar** e **Favoritos** usam uma lupa e um coração. Na barra superior, a marca rosa **Garagem Expert** leva à tela Explorar e o título em preto identifica a página atual. A ficha técnica é aberta sobre a aba de origem. O botão **Voltar** retorna à tela anterior e, ao abrir a ficha por um link direto, **Explorar carros** leva à busca. O `PaperProvider` e o contexto de favoritos ficam na raiz das rotas para compartilhar tema e dados.
 
 ## Fonte de dados
 
@@ -64,6 +74,7 @@ O catálogo é do mercado americano e **não oferece preços, anúncios, fotos n
 - [React Native Paper](https://oss.callstack.com/react-native-paper/docs/guides/getting-started) para componentes e tema Material Design 3.
 - [AsyncStorage](https://docs.expo.dev/versions/v58.0.0/sdk/async-storage/) para armazenamento local dos favoritos.
 - React Native Web para executar a mesma aplicação no navegador.
+- React Native SVG para os ícones da navegação e das ações de busca e favoritos.
 
 ## Estrutura do projeto
 
@@ -78,7 +89,10 @@ src/
 │   │   └── favorites.tsx        # Lista persistida de favoritos
 │   └── vehicle/[id].tsx         # Ficha técnica por ID
 ├── components/
+│   ├── AppHeader.tsx            # Marca e título da página na barra superior
+│   ├── AppIcons.tsx             # Lupa e coração vetoriais
 │   ├── ComparisonCard.tsx       # Comparação de duas versões
+│   ├── NavigationButton.tsx     # Botões com links do Expo Router
 │   └── VehicleCard.tsx          # Cartão reutilizado nas duas abas
 ├── context/FavoritesContext.tsx # Leitura e escrita no AsyncStorage
 ├── theme.ts                     # Tema rosa do React Native Paper

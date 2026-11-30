@@ -4,10 +4,11 @@ import type { Vehicle } from '../api/fuelEconomy';
 import { useFavorites } from '../context/FavoritesContext';
 import { palette } from '../theme';
 import { displayValue, economyUnit } from '../utils/format';
+import { FilledHeartIcon, HeartIcon } from './AppIcons';
+import { NavigationButton } from './NavigationButton';
 
 type Props = {
   vehicle: Vehicle;
-  onDetails: () => void;
   onCompare?: () => void;
   selected?: boolean;
 };
@@ -21,7 +22,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function VehicleCard({ vehicle, onDetails, onCompare, selected = false }: Props) {
+export function VehicleCard({ vehicle, onCompare, selected = false }: Props) {
   const { isFavorite, toggleFavorite, ready } = useFavorites();
   const favorite = isFavorite(vehicle.id);
 
@@ -36,11 +37,12 @@ export function VehicleCard({ vehicle, onDetails, onCompare, selected = false }:
             <Text variant="bodySmall" style={styles.muted}>{vehicle.trim}</Text>
           </View>
           <IconButton
-            icon={favorite ? 'heart' : 'heart-outline'}
+            icon={favorite ? FilledHeartIcon : HeartIcon}
             iconColor={palette.primary}
             onPress={() => toggleFavorite(vehicle)}
             disabled={!ready}
             accessibilityLabel={favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+            accessibilityState={{ selected: favorite, disabled: !ready }}
           />
         </View>
         <Chip compact style={styles.chip} textStyle={styles.chipText}>
@@ -54,9 +56,17 @@ export function VehicleCard({ vehicle, onDetails, onCompare, selected = false }:
         </View>
       </Card.Content>
       <Card.Actions>
-        <Button onPress={onDetails}>Ver detalhes</Button>
+        <NavigationButton
+          href={{ pathname: '/vehicle/[id]', params: { id: String(vehicle.id), trim: vehicle.trim } }}
+          label="Ver detalhes"
+          push
+        />
         {onCompare && (
-          <Button mode={selected ? 'contained-tonal' : 'outlined'} onPress={onCompare}>
+          <Button
+            mode={selected ? 'contained-tonal' : 'outlined'}
+            onPress={onCompare}
+            accessibilityState={{ selected }}
+          >
             {selected ? 'Remover' : 'Comparar'}
           </Button>
         )}

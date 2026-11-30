@@ -1,8 +1,9 @@
-import { router } from 'expo-router';
+import { Link } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Card, Text, TextInput } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { SearchIcon } from '../../components/AppIcons';
 import { getVehicles, type Vehicle } from '../../api/fuelEconomy';
 import { ComparisonCard } from '../../components/ComparisonCard';
 import { VehicleCard } from '../../components/VehicleCard';
@@ -77,9 +78,8 @@ export default function ExploreScreen() {
     .filter((vehicle): vehicle is Vehicle => Boolean(vehicle));
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeAreaView style={styles.screen} edges={['left', 'right']}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <Text variant="labelMedium" style={styles.eyebrow}>GARAGEM EXPERT · EXPLORAR</Text>
         <Text variant="headlineLarge" style={styles.title}>Compare carros</Text>
         <Text variant="bodyMedium" style={styles.subtitle}>
           Consulte modelos, veja a ficha técnica e salve os seus favoritos.
@@ -119,7 +119,7 @@ export default function ExploreScreen() {
             />
             <Button
               mode="contained"
-              icon="magnify"
+              icon={SearchIcon}
               onPress={() => void search(query)}
               loading={loading}
               disabled={loading}
@@ -155,17 +155,14 @@ export default function ExploreScreen() {
                 vehicle={vehicle}
                 selected={selectedIds.includes(vehicle.id)}
                 onCompare={() => toggleCompare(vehicle.id)}
-                onDetails={() => router.push({
-                  pathname: '/vehicle/[id]',
-                  params: { id: String(vehicle.id), trim: vehicle.trim },
-                })}
               />
             ))}
           </>
         )}
 
         <Text variant="bodySmall" style={styles.source}>
-          Fonte: FuelEconomy.gov (EPA, EUA). Dados técnicos, sem preços de venda. Consumo em MPG ou MPGe para elétricos.
+          Fonte: <Link href="https://www.fueleconomy.gov/feg/ws/" style={styles.sourceLink}>FuelEconomy.gov</Link>
+          {' (EPA, EUA). Dados técnicos, sem preços de venda. Consumo em MPG ou MPGe para elétricos.'}
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -175,7 +172,6 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.background },
   content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, paddingBottom: 32 },
-  eyebrow: { color: palette.primary, fontWeight: '800', letterSpacing: 1.1 },
   title: { color: palette.text, fontWeight: '800', marginTop: 6 },
   subtitle: { color: palette.muted, marginTop: 5, marginBottom: 20 },
   searchCard: { backgroundColor: palette.surface, borderColor: palette.border },
@@ -193,4 +189,5 @@ const styles = StyleSheet.create({
   resultsHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 24, marginBottom: 12 },
   count: { color: palette.primary, backgroundColor: palette.primarySoft, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 },
   source: { color: palette.muted, marginTop: 18, lineHeight: 18 },
+  sourceLink: { color: palette.primary, textDecorationLine: 'underline' },
 });

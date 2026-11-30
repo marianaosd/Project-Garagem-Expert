@@ -1,9 +1,11 @@
-import { useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Card, Chip, Divider, Text } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getVehicleById, type Vehicle } from '../../api/fuelEconomy';
+import { FilledHeartIcon, HeartIcon } from '../../components/AppIcons';
+import { NavigationButton } from '../../components/NavigationButton';
 import { useFavorites } from '../../context/FavoritesContext';
 import { palette } from '../../theme';
 import { displayValue, economyUnit } from '../../utils/format';
@@ -29,6 +31,7 @@ export default function VehicleDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  const favorite = vehicle !== null && isFavorite(vehicle.id);
 
   useEffect(() => {
     let active = true;
@@ -50,15 +53,21 @@ export default function VehicleDetailScreen() {
   }, [numericId, trim, cached, retry]);
 
   return (
-    <SafeAreaView style={styles.screen} edges={['bottom']}>
+    <SafeAreaView style={styles.screen} edges={['bottom', 'left', 'right']}>
       <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.back}>
+          {router.canGoBack() ? (
+            <Button onPress={() => router.back()}>Voltar</Button>
+          ) : (
+            <NavigationButton href="/" label="Explorar carros" />
+          )}
+        </View>
         {loading && <ActivityIndicator animating color={palette.primary} style={styles.loader} />}
         {!!error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
 
         {vehicle ? (
           <Card mode="outlined" style={styles.card}>
             <Card.Content>
-              <Text variant="labelMedium" style={styles.eyebrow}>FICHA TÉCNICA</Text>
               <Text variant="headlineSmall" style={styles.title}>
                 {vehicle.year} {vehicle.make} {vehicle.model}
               </Text>
@@ -79,13 +88,13 @@ export default function VehicleDetailScreen() {
               <DetailRow label="Cilindrada" value={displayValue(vehicle.displacement, ' L')} />
 
               <Button
-                mode={isFavorite(vehicle.id) ? 'contained-tonal' : 'contained'}
-                icon={isFavorite(vehicle.id) ? 'heart' : 'heart-outline'}
+                mode={favorite ? 'contained-tonal' : 'contained'}
+                icon={favorite ? FilledHeartIcon : HeartIcon}
                 onPress={() => toggleFavorite(vehicle)}
                 disabled={!ready}
                 style={styles.favoriteButton}
               >
-                {isFavorite(vehicle.id) ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
+                {favorite ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
               </Button>
             </Card.Content>
           </Card>
@@ -100,7 +109,8 @@ export default function VehicleDetailScreen() {
         ) : null}
 
         <Text variant="bodySmall" style={styles.source}>
-          Fonte: FuelEconomy.gov (EPA, EUA). Valores para o mercado americano; não representam preço ou oferta de venda.
+          Fonte: <Link href="https://www.fueleconomy.gov/feg/ws/" style={styles.sourceLink}>FuelEconomy.gov</Link>
+          {' (EPA, EUA). Valores para o mercado americano; não representam preço ou oferta de venda.'}
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -109,11 +119,11 @@ export default function VehicleDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.background },
-  content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, paddingBottom: 32 },
+  content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 20, paddingTop: 8, paddingBottom: 32 },
+  back: { alignSelf: 'flex-start', marginBottom: 8 },
   loader: { marginBottom: 18 },
   error: { color: palette.error, marginBottom: 14, padding: 12, backgroundColor: '#FCEEEE', borderRadius: 8 },
   card: { backgroundColor: palette.surface, borderColor: palette.border },
-  eyebrow: { color: palette.primary, fontWeight: '800', letterSpacing: 1.1 },
   title: { color: palette.text, fontWeight: '800', marginTop: 7 },
   subtitle: { color: palette.muted, marginTop: 4 },
   chip: { alignSelf: 'flex-start', marginTop: 14, backgroundColor: palette.primarySoft },
@@ -124,4 +134,5 @@ const styles = StyleSheet.create({
   detailValue: { color: palette.text, flex: 1, textAlign: 'right', fontWeight: '600' },
   favoriteButton: { marginTop: 24 },
   source: { color: palette.muted, marginTop: 18, lineHeight: 18 },
+  sourceLink: { color: palette.primary, textDecorationLine: 'underline' },
 });
